@@ -22,7 +22,7 @@ http.createServer(async (req, res) => {
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
-        body: JSON.stringify({ model: data.image ? 'qwen/qwen3.8-27b' : 'llama-3.3-70b-versatile', messages: m })
+      body: JSON.stringify({ model: data.image ? 'qwen/qwen3.8-27b' : 'openai/gpt-oss-120b', messages: m })
         });
         const d = await r.json();
         let reply = d.choices?.[0]?.message?.content || d.error?.message || 'Sin respuesta';
