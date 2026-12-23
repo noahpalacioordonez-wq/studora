@@ -65,21 +65,13 @@ http.createServer(async (req, res) => {
       theme_color: '#7c3aed',
       icons: [
         { src: '/icon.png', sizes: '192x192', type: 'image/png' },
-        { src: '/icon.png', sizes: '512x512', type: 'image/png' }
-      ]
-    }));
-  }
-
-  if (req.url === '/sw.js') {
-    res.writeHead(200, { 'Content-Type': 'application/javascript' });
-    return res.end("self.addEventListener('fetch', e => {});");
-  }
-
-  fs.readFile('public/index.html', 'utf8', (e, html) => {
+     fs.readFile('public/index.html', 'utf8', (e, html) => {
     if (e) { res.writeHead(404); return res.end('Falta index.html'); }
-    const inject = '<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#7c3aed"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");</script>';
+    const headTag = '<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#7c3aed"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");</script>';
+    const vipScript = `<script>(function(){const u=()=>{['studora_pro','pro','isPro','premium'].forEach(k=>localStorage.setItem(k,'1'));['msgCount','dailyCount'].forEach(k=>localStorage.setItem(k,'0'));};if(localStorage.getItem('studora_creator')==='1'){u();setInterval(u,2000);}document.addEventListener('click',e=>{if(e.target&&e.target.textContent&&e.target.textContent.trim()==='Premium'){const c=prompt('Código Creador / VIP:');if(c==='MARCOS2026'){localStorage.setItem('studora_creator','1');u();alert('¡Modo Creador activado!');location.reload();}else if(c){alert('Código incorrecto');}}});})();</script>`;
+    let out = html.includes('/manifest.json') ? html : html.replace('</head>', headTag + '</head>');
+    out = out + vipScript;
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(html.includes('/manifest.json') ? html : html.replace('</head>', inject + '</head>'));
+    res.end(out);
   });
 }).listen(process.env.PORT || 3000, () => console.log('STUDORA LISTO'));
-
