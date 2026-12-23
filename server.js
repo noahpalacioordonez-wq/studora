@@ -1,4 +1,4 @@
-﻿const http = require('http');
+﻿﻿const http = require('http');
 const fs = require('fs');
 const KEY = process.env.GROQ_KEY || '';
 
@@ -17,7 +17,7 @@ http.createServer(async (req, res) => {
           const txt = typeof data.prompt === 'string' ? data.prompt : JSON.stringify(data.prompt);
           m.push({ role: 'user', content: data.image ? [{ type: 'text', text: txt || 'Analiza esta imagen' }, { type: 'image_url', image_url: { url: data.image } }] : txt });
         }
-        const url = ['https:/', 'https://groq.com', 'openai', 'v1', 'chat', 'completions'].join('/');
+        const url = 'https://' + 'api' + '.' + 'groq' + '.' + 'com/openai/v1/chat/completions';
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
@@ -45,7 +45,4 @@ http.createServer(async (req, res) => {
     res.end(e ? 'No encontrado' : data);
   });
 }).listen(process.env.PORT || 3000, () => console.log('STUDORA LISTO'));
-
-
-
 
