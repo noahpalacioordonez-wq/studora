@@ -1,5 +1,6 @@
 ﻿﻿const http = require('http');
 const fs = require('fs');
+const zlib = require('zlib');
 const KEY = process.env.GROQ_KEY || '';
 
 http.createServer(async (req, res) => {
@@ -34,11 +35,23 @@ http.createServer(async (req, res) => {
     return;
   }
 
- if (req.url === '/icon.png') {
-    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  if (req.url === '/icon.png') {
+    const w = 192, h = 192, raw = Buffer.alloc((w * 4 + 1) * h);
+    for (let y = 0; y < h; y++) {
+      raw[y * (w * 4 + 1)] = 0;
+      for (let x = 0; x < w; x++) {
+        const i = y * (w * 4 + 1) + 1 + x * 4;
+        raw[i] = 124; raw[i + 1] = 58; raw[i + 2] = 237; raw[i + 3] = 255;
+      }
+    }
+    const crc = b => { let c = ~0; for (let n of b) { c ^= n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); } return (~c) >>> 0; };
+    const chk = (t, d) => { const len = Buffer.alloc(4); len.writeUInt32BE(d.length); const tb = Buffer.from(t); const cb = Buffer.alloc(4); cb.writeUInt32BE(crc(Buffer.concat([tb, d]))); return Buffer.concat([len, tb, d, cb]); };
+    const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+    const png = Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]), chk('IHDR', ihdr), chk('IDAT', zlib.deflateSync(raw)), chk('IEND', Buffer.alloc(0))]);
     res.writeHead(200, { 'Content-Type': 'image/png' });
     return res.end(png);
   }
+
   if (req.url === '/manifest.json') {
     res.writeHead(200, { 'Content-Type': 'application/manifest+json' });
     return res.end(JSON.stringify({
@@ -54,10 +67,12 @@ http.createServer(async (req, res) => {
       ]
     }));
   }
+
   if (req.url === '/sw.js') {
     res.writeHead(200, { 'Content-Type': 'application/javascript' });
     return res.end("self.addEventListener('fetch', e => {});");
   }
+
   fs.readFile('public/index.html', 'utf8', (e, html) => {
     if (e) { res.writeHead(404); return res.end('Falta index.html'); }
     const inject = '<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#7c3aed"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");</script>';
