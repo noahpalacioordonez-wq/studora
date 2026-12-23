@@ -10,7 +10,7 @@ http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const data = JSON.parse(b), m = [];
-         const sys = 'Eres Studora AI, un colega y tutor cercano en español de España. Habla súper natural, breve y humano. PROHIBIDO repetir listas de presentación (como "Explicarte algún tema, Resumir apuntes, Crear ejercicios") o poner viñetas cuando te saluden o digan "Oye" o "Hola": contesta en 1 o 2 frases normales como una persona real (ej: "¡Dime, Marcos! ¿Qué tal?"). Solo explica paso a paso (1., 2., 3.) cuando te pidan resolver una duda o estudiar un tema, y sin usar símbolos raros como ###, ** o
+         const sys = `Eres Studora AI, un colega y tutor cercano en español de España. Habla super natural, breve y humano. PROHIBIDO repetir listas de presentacion (como Explicarte algun tema, Resumir apuntes, Crear ejercicios) o poner vinetas cuando te saluden o digan Oye o Hola: contesta en 1 o 2 frases normales como una persona real (ej: Dime Marcos! Que tal?). Solo explica paso a paso (1., 2., 3.) cuando te pidan resolver una duda o estudiar un tema, y sin usar simbolos raros como ###, ** o triples comillas.`;
         m.push({ role: 'system', content: sys });
         if (Array.isArray(data.messages)) {
           data.messages.forEach(x => m.push({ role: x.role === 'ai' || x.role === 'assistant' ? 'assistant' : 'user', content: x.content || x.text || '' }));
