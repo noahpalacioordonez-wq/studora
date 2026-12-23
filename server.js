@@ -78,7 +78,7 @@ http.createServer(async (req, res) => {
   fs.readFile('public/index.html', 'utf8', (e, html) => {
     if (e) { res.writeHead(404); return res.end('Falta index.html'); }
     const headTag = '<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#7c3aed"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");</script>';
- const vipScript = `<script>(function(){const clean=()=>{Object.keys(localStorage).forEach(k=>{if(/limit|count|msg|preg|ban|wait|time|block|reset|quota/i.test(k))localStorage.removeItem(k);});};if(localStorage.getItem('studora_creator')==='1')setInterval(clean,1500);document.addEventListener('click',e=>{if(e.target&&e.target.textContent&&e.target.textContent.trim()==='Premium'){const c=prompt('Código Creador / VIP:');if(c==='SECRETIA'){localStorage.setItem('studora_creator','1');clean();alert('¡Modo Creador activado sin cerrar sesión!');location.reload();}else if(c){alert('Código incorrecto');}}});})();</script>`;
+const vipScript = `<script>(function(){const _now=Date.now;Date.now=()=>localStorage.getItem('studora_creator')==='1'?_now()+86400000:_now();document.addEventListener('click',e=>{if(e.target&&e.target.textContent&&e.target.textContent.trim()==='Premium'){const c=prompt('Código Creador / VIP:');if(c==='SECRETIA'){localStorage.setItem('studora_creator','1');alert('¡Modo Creador activo! Ya puedes preguntar sin esperar.');}else if(c){alert('Código incorrecto');}}});})();</script>`;
 
 
 
