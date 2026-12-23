@@ -90,7 +90,63 @@ body.ia main{padding-bottom:96px}.chat{display:flex;flex-direction:column;height
 .flip{min-height:220px;font-size:1.25rem;background:#7c4dff;border-radius:24px;animation:turn .35s}.flip.back{background:#0f766e}@keyframes turn{from{transform:rotateY(90deg)}}.clock{font:800 3rem Unbounded,sans-serif;text-align:center}
 .pill{width:auto!important;margin:0 6px 0 auto!important;padding:5px 11px!important;font-size:.8rem;border-radius:99px}.follow{display:flex;flex-wrap:wrap;gap:6px}.ai .follow button{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem;background:var(--card);color:var(--c);border:1px solid var(--v);border-radius:99px}.step{display:flex;gap:10px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .acts{display:flex;gap:7px;margin-bottom:7px}.ai .acts button{flex:1;margin:0;padding:8px 4px;font-size:.85rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}.sheet.who .opt{text-align:left}.sheet.who .opt.good{background:#087a48;color:#fff}.sheet.who .opt.bad{background:#c0264b;color:#fff}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script></head><body><main id="app"></main><nav id="nav" hidden></nav><div id="toast" role="status"></div>
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script><style id="mobile-fix">
+@media (max-width: 900px) {
+  body, html { overflow-x: hidden !important; width: 100% !important; }
+  .app, .layout, .main-wrap, [class*="layout"], [class*="shell"] {
+    flex-direction: column !important;
+    display: flex !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+  }
+  aside, nav, .sidebar, [class*="sidebar"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 50 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(139,92,246,.3) !important;
+  }
+  aside *, nav *, .sidebar * {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  main, .content, .chat-area, [class*="main"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px !important;
+    flex: 1 !important;
+  }
+  .chat-messages, [class*="messages"], [class*="chat-box"] {
+    max-height: 62dvh !important;
+    min-height: 50dvh !important;
+    width: 100% !important;
+  }
+  .box {
+    width: 100% !important;
+    position: sticky !important;
+    bottom: 8px !important;
+    padding: 8px !important;
+  }
+  textarea#ask {
+    font-size: 16px !important;
+    min-height: 44px !important;
+  }
+  button {
+    min-height: 40px !important;
+    touch-action: manipulation !important;
+  }
+}
+</style>
+</head><body><main id="app"></main><nav id="nav" hidden></nav><div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script><script>
 let me,S,tab='Inicio',out='',quiz=null,start=0,noteId='';
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -382,4 +438,5 @@ const R8=render;render=()=>{R8();if(!busy&&chat.length&&chat.at(-1).t){const cid
  document.querySelector('.ai .box').insertAdjacentHTML('beforebegin',`<div class="acts"><button onclick="ask('quiz')">Preparar examen</button><button onclick="solve()">Resolver</button><button onclick="ask('rapid')">Quiz</button></div>`)};
 load();
 </script></body></html>
+
 
