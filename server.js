@@ -34,8 +34,12 @@ http.createServer(async (req, res) => {
     return;
   }
 
- if (req.url === '/manifest.json') {
-    const svg = encodeURIComponent('<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="115" fill="#7c3aed"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="280" fill="#fff">S</text></svg>');
+ if (req.url === '/icon.png') {
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    res.writeHead(200, { 'Content-Type': 'image/png' });
+    return res.end(png);
+  }
+  if (req.url === '/manifest.json') {
     res.writeHead(200, { 'Content-Type': 'application/manifest+json' });
     return res.end(JSON.stringify({
       name: 'Studora',
@@ -44,7 +48,10 @@ http.createServer(async (req, res) => {
       display: 'standalone',
       background_color: '#0f172a',
       theme_color: '#7c3aed',
-      icons: [{ src: 'data:image/svg+xml,' + svg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }]
+      icons: [
+        { src: '/icon.png', sizes: '192x192', type: 'image/png' },
+        { src: '/icon.png', sizes: '512x512', type: 'image/png' }
+      ]
     }));
   }
   if (req.url === '/sw.js') {
@@ -58,3 +65,4 @@ http.createServer(async (req, res) => {
     res.end(html.includes('/manifest.json') ? html : html.replace('</head>', inject + '</head>'));
   });
 }).listen(process.env.PORT || 3000, () => console.log('STUDORA LISTO'));
+
