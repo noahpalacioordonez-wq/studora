@@ -458,35 +458,6 @@ const R7=render;render=()=>{R7();if(tab!=='IA')return;const h=document.querySele
 const act=(id,m)=>{noteId=id;go('IA');ask(m)};
 const I6=views.Apuntes;views.Apuntes=()=>I6().replace('</h1>','</h1><p>1. Sube tu apunte. 2. Elige qué hacer con él. 3. Estudia.</p>').replace(/<button onclick="noteId=(\d+);go\('IA'\)">Estudiar con la IA<\/button>/g,(_,id)=>[['chat','Explicar'],['summary','Resumir'],['quiz','Examen'],['flashcards','Flashcards']].map(([m,l])=>`<button class="s" onclick="act(${id},'${m}')">${l}</button>`).join(''));
 const I7=views.Inicio;views.Inicio=()=>{const steps=[['Pon tu curso y asignaturas',S.course||S.subjects,'Perfil'],['Sube tu primer apunte',D.notes.length,'Apuntes'],['Haz una pregunta a tu tutor',S.usage,'IA'],['Haz tu primer examen',S.exams.length,'IA'],['Apunta un examen en el calendario',S.events.length,'Estudiar']],left=steps.filter(s=>!s[1]);
-                                        <script>
-(function(){
-  const unlock = () => {
-    localStorage.setItem('studora_pro', '1');
-    localStorage.setItem('pro', '1');
-    localStorage.setItem('isPro', 'true');
-    localStorage.setItem('premium', 'true');
-    localStorage.setItem('msgCount', '0');
-    localStorage.setItem('dailyCount', '0');
-  };
-  if (localStorage.getItem('studora_creator') === '1') {
-    unlock();
-    setInterval(unlock, 2000);
-  }
-  document.addEventListener('click', (e) => {
-    if (e.target && e.target.textContent && e.target.textContent.trim() === 'Premium') {
-      const code = prompt('Introduce el código de Creador / VIP:');
-      if (code === 'MARCOS2026') {
-        localStorage.setItem('studora_creator', '1');
-        unlock();
-        alert('¡Modo Creador activado! Ya tienes mensajes y funciones ilimitadas.');
-        location.reload();
-      } else if (code) {
-        alert('Código incorrecto');
-      }
-    }
-  });
-})();
-</script>
  return left.length?I7().replace('<div class="tiles">',()=>card(`Empieza aquí (${5-left.length}/5)`,`<small>Siguiente paso:</small>${left.slice(0,2).map(s=>`<button class="step" onclick="go('${s[2]}')">${s[0]}</button>`).join('')}`)+'<div class="tiles">'):I7()};
 const P4=views.Perfil;views.Perfil=()=>P4().replace('<div class="grid">',()=>'<div class="grid">'+card('Tu cumpleaños',S.birth?`<p>Guardado: ${esc(S.birth.split('-').reverse().join('/'))}</p><small>Ese día te espera un regalo.</small>`:'<input id="bd" type="date" aria-label="Fecha de nacimiento"><small>Es opcional y solo se puede guardar una vez.</small><button onclick="if($(\'bd\').value){S.birth=$(\'bd\').value;save();load()}">Guardar</button>')+card('Pase Premium','<button onclick="pass()">Ver mi pase</button>'));
 const tour=(i=0)=>{const s=[['Te damos la bienvenida','Soy '+tutor()+', tu tutor. Te enseño STUDORA en tres pasos.'],['1. Tus apuntes','En Apuntes subes un archivo y eliges: explicar, resumir, examen o flashcards.'],['2. Pregunta','En IA escribes tus dudas como en un chat.'],['3. Organízate','En Estudiar tienes el calendario y el Pomodoro. Ganas XP al avanzar.']][i];if(!s){S.tour=1;save();return document.querySelector('.paper')?.remove()}
