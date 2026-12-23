@@ -1,0 +1,13 @@
+﻿{
+  "name": "Studora - Tu Tutor de Estudio con IA",
+  "short_name": "Studora",
+  "description": "Estudia más rápido con IA, exámenes interactivos, Pomodoro y apuntes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#7c3aed",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

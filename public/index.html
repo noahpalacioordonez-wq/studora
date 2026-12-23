@@ -146,6 +146,55 @@ body.ia main{padding-bottom:96px}.chat{display:flex;flex-direction:column;height
   }
 }
 </style>
+<style id="phone-fix">
+@media (max-width: 600px) {
+  * { box-sizing: border-box !important; }
+  body { font-size: 14px !important; padding: 0 !important; margin: 0 !important; }
+  h1 { font-size: 20px !important; }
+  h2 { font-size: 17px !important; }
+  .grid, [class*="grid"], [class*="cards"], [class*="stats"], [class*="row"] {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  aside, nav, .sidebar, [class*="sidebar"] {
+    padding: 6px !important;
+    gap: 4px !important;
+  }
+  aside button, nav button, .sidebar button, aside a, nav a {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+  main, .content, .chat-area, [class*="main"] {
+    padding: 8px !important;
+  }
+  .card, [class*="card"], [class*="panel"], [class*="modal"] {
+    padding: 12px !important;
+    border-radius: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .chat-messages, [class*="messages"], [class*="chat-box"] {
+    max-height: 58dvh !important;
+    min-height: 45dvh !important;
+    padding: 8px !important;
+  }
+  .box {
+    gap: 6px !important;
+    padding: 6px !important;
+  }
+  .box button {
+    padding: 6px 8px !important;
+    font-size: 14px !important;
+  }
+}
+</style>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Studora">
+<meta name="theme-color" content="#7c3aed">
 </head><body><main id="app"></main><nav id="nav" hidden></nav><div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script><script>
 let me,S,tab='Inicio',out='',quiz=null,start=0,noteId='';
@@ -437,6 +486,8 @@ const R8=render;render=()=>{R8();if(!busy&&chat.length&&chat.at(-1).t){const cid
  if(tab!=='IA')return;document.querySelector('.ai header .pill').insertAdjacentHTML('beforebegin','<button class="ghost" style="margin-left:auto" onclick="history_()">Historial</button>');
  document.querySelector('.ai .box').insertAdjacentHTML('beforebegin',`<div class="acts"><button onclick="ask('quiz')">Preparar examen</button><button onclick="solve()">Resolver</button><button onclick="ask('rapid')">Quiz</button></div>`)};
 load();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');</script></body></html>
+
+
 
 
