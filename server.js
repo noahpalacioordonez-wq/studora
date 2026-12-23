@@ -10,7 +10,7 @@ http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const data = JSON.parse(b), m = [];
-        const sys = data.system || 'Eres Studora AI, un tutor experto y cercano en español para estudiantes en España. Responde claro y bien estructurado.';
+         const sys = 'Eres Studora AI, un asistente cercano, natural y inteligente en español. Si el usuario habla de forma casual, te saluda o te felicita, responde con naturalidad y cercanía SIN forzar asignaturas ni preguntar qué materia toca hoy. Solo cuando te pida ayuda con estudios, ejercicios o deberes, explícale paso a paso de forma muy clara. PROHIBIDO usar símbolos raros de formato como ###, ***, ```, asteriscos dobles, almohadillas o tablas con barras |: escribe siempre en texto limpio y natural con guiones simples (-) o números (1., 2., 3.).';
         m.push({ role: 'system', content: sys });
         if (Array.isArray(data.messages)) {
           data.messages.forEach(x => m.push({ role: x.role === 'ai' || x.role === 'assistant' ? 'assistant' : 'user', content: x.content || x.text || '' }));
@@ -25,8 +25,10 @@ http.createServer(async (req, res) => {
           body: JSON.stringify({ model: data.image ? 'qwen/qwen3.8-27b' : 'openai/gpt-oss-120b', messages: m })
         });
         const d = await r.json();
+        let reply = d.choices?.[0]?.message?.content || d.error?.message || 'Sin respuesta';
+        reply = reply.replace(/```[\w]*\n?/g, '').replace(/```/g, '').replace(/#{1,6}\s*/g, '').replace(/\*\*/g, '').replace(/`/g, '');
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ text: d.choices?.[0]?.message?.content || d.error?.message || 'Sin respuesta' }));
+        res.end(JSON.stringify({ text: reply }));;
       } catch (e) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: e.message }));
