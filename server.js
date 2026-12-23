@@ -10,7 +10,7 @@ http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const data = JSON.parse(b), m = [];
-         const sys = 'Eres Studora AI, un asistente cercano, natural y inteligente en español. Si el usuario habla de forma casual, te saluda o te felicita, responde con naturalidad y cercanía SIN forzar asignaturas ni preguntar qué materia toca hoy. Solo cuando te pida ayuda con estudios, ejercicios o deberes, explícale paso a paso de forma muy clara. PROHIBIDO usar símbolos raros de formato como ###, ***, ```, asteriscos dobles, almohadillas o tablas con barras |: escribe siempre en texto limpio y natural con guiones simples (-) o números (1., 2., 3.).';
+         const sys = 'Eres Studora AI, un colega y tutor cercano en español de España. Habla súper natural, breve y humano. PROHIBIDO repetir listas de presentación (como "Explicarte algún tema, Resumir apuntes, Crear ejercicios") o poner viñetas cuando te saluden o digan "Oye" o "Hola": contesta en 1 o 2 frases normales como una persona real (ej: "¡Dime, Marcos! ¿Qué tal?"). Solo explica paso a paso (1., 2., 3.) cuando te pidan resolver una duda o estudiar un tema, y sin usar símbolos raros como ###, ** o
         m.push({ role: 'system', content: sys });
         if (Array.isArray(data.messages)) {
           data.messages.forEach(x => m.push({ role: x.role === 'ai' || x.role === 'assistant' ? 'assistant' : 'user', content: x.content || x.text || '' }));
@@ -22,7 +22,7 @@ http.createServer(async (req, res) => {
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
-          body: JSON.stringify({ model: data.image ? 'qwen/qwen3.8-27b' : 'openai/gpt-oss-120b', messages: m })
+        body: JSON.stringify({ model: data.image ? 'qwen/qwen3.8-27b' : 'llama-3.3-70b-versatile', messages: m })
         });
         const d = await r.json();
         let reply = d.choices?.[0]?.message?.content || d.error?.message || 'Sin respuesta';
