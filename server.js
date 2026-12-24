@@ -35,7 +35,7 @@ http.createServer(async (req, res) => {
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
-          body: JSON.stringify({ model: hasImg ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'openai/gpt-oss-120b', messages: m })
+          body: JSON.stringify({ model: hasImg ? 'qwen/qwen3.8-27b' : 'openai/gpt-oss-120b', messages: m })
         });
         const d = await r.json();
         let reply = d.choices?.[0]?.message?.content || (d.error ? 'Error IA: ' + d.error.message : 'Sin respuesta de Groq');
