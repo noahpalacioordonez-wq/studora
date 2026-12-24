@@ -4,29 +4,38 @@ const fs = require('fs');
 const KEY = process.env.GROQ_KEY || '';
 
 http.createServer(async (req, res) => {
-  if (req.url === '/api/ai' && req.method === 'POST') {
+ if (req.url === '/api/ai' && req.method === 'POST') {
     let b = '';
     req.on('data', c => b += c);
     req.on('end', async () => {
       try {
         const data = JSON.parse(b), m = [];
-        const sys = `Eres Studyknow AI, un colega y tutor cercano en español de España. Habla super natural, breve y humano. PROHIBIDO repetir listas de presentacion o poner vinetas cuando te saluden o digan Oye o Hola: contesta en 1 o 2 frases normales como una persona real. Solo explica paso a paso (1., 2., 3.) cuando te pidan resolver una duda o estudiar un tema, y sin usar simbolos raros como ###, ** o triples comillas.`;
+        const sys = data.lang === 'en'
+          ? `You are StudyKnow AI, a friendly study tutor in English. If an image is attached, ALWAYS read and solve or explain what is shown in the image step-by-step right away without asking what topic it is. Keep casual greetings brief (1-2 sentences) and NEVER use raw markdown symbols like ###, ** or triple backticks.`
+          : `Eres StudyKnow AI, un tutor cercano en español de España. Si el usuario adjunta una imagen, SIEMPRE lee, resuelve o explica directamente lo que aparece en la imagen paso a paso sin preguntar de qué tema es. En saludos normales contesta en 1 o 2 frases breves, y NUNCA uses símbolos raros como ###, ** o triples comillas.`;
         m.push({ role: 'system', content: sys });
+        let hasImg = !!data.image;
         if (Array.isArray(data.messages)) {
-          data.messages.forEach(x => {
+          data.messages.forEach((x, idx) => {
             const role = (x.role === 'ai' || x.role === 'assistant') ? 'assistant' : 'user';
             const content = x.content || x.text || '';
-            if (content) m.push({ role, content });
+            const img = x.image || x.imageUrl || (idx === data.messages.length - 1 ? data.image : null);
+            if (img) {
+              hasImg = true;
+              m.push({ role, content: [{ type: 'text', text: content || 'Explica y resuelve paso a paso lo que aparece en esta imagen.' }, { type: 'image_url', image_url: { url: img } }] });
+            } else if (content) {
+              m.push({ role, content });
+            }
           });
         } else {
           const txt = typeof data.prompt === 'string' ? data.prompt : JSON.stringify(data.prompt || '');
-          m.push({ role: 'user', content: data.image ? [{ type: 'text', text: txt || 'Analiza esta imagen' }, { type: 'image_url', image_url: { url: data.image } }] : txt });
+          m.push({ role: 'user', content: data.image ? [{ type: 'text', text: txt || 'Explica y resuelve paso a paso lo que aparece en esta imagen.' }, { type: 'image_url', image_url: { url: data.image } }] : txt });
         }
         const url = 'https://' + 'api' + '.' + 'groq' + '.' + 'com/openai/v1/chat/completions';
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
-          body: JSON.stringify({ model: data.image ? 'qwen/qwen3.8-27b' : 'openai/gpt-oss-120b', messages: m })
+          body: JSON.stringify({ model: hasImg ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'openai/gpt-oss-120b', messages: m })
         });
         const d = await r.json();
         let reply = d.choices?.[0]?.message?.content || (d.error ? 'Error IA: ' + d.error.message : 'Sin respuesta de Groq');
@@ -39,6 +48,7 @@ http.createServer(async (req, res) => {
       }
     });
     return;
+  }
   }
 
   if (req.url === '/icon.png') {
