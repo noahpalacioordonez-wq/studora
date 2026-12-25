@@ -79,11 +79,10 @@ http.createServer(async (req, res) => {
 
   fs.readFile('public/index.html', 'utf8', (e, html) => {
     if (e) { res.writeHead(404); return res.end('Falta index.html'); }
-   const headTag = '<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#7c3aed"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");setInterval(()=>{document.querySelectorAll("div,section").forEach(el=>{const t=(el.innerText||"").trim();if(/^(Hacer un examen|Take an exam|Sesión de estudio|Study session|Misión de hoy|Today.*mission|Próximos eventos|Upcoming events|Últimos apuntes|Recent notes|Retos de la semana|Weekly challenges)$/i.test(t.split("\\n")[0].trim())&&el.offsetHeight<420){el.style.display="none";}});},350);</script>';
-
-    let out = html.includes('/manifest.json') ? html : html.replace('</head>', headTag + '</head>');
+    const headTag = '<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#7c3aed">';
+    const cleanHome = '<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");setInterval(()=>{document.querySelectorAll("div,section").forEach(el=>{const first=(el.innerText||"").trim().split(/\\r?\\n/)[0].trim();if(/^(Hacer un examen|Take an exam|Sesión de estudio|Study session|Misión de hoy|Today.*mission|Próximos eventos|Upcoming events|Últimos apuntes|Recent notes|Retos de la semana|Weekly challenges)$/i.test(first)&&el.offsetHeight<420&&el.offsetHeight>30){el.style.display="none";}});},300);</script>';
+    let out = (html.includes('/manifest.json') ? html : html.replace('</head>', headTag + '</head>')).replace('</body>', cleanHome + '</body>');
     out = out.replace(/STUDORA/g, 'STUDYKNOW').replace(/Studora/g, 'StudyKnow').replace(/studora/g, 'studyknow');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(out);
   });
-}).listen(process.env.PORT || 3000, () => console.log('STUDYKNOW LISTO'));
