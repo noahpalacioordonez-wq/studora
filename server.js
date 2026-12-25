@@ -9,7 +9,7 @@ http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const data = JSON.parse(b), m = [];
-      const sys = data.lang === 'en'
+        const sys = data.lang === 'en'
           ? 'You are StudyKnow AI, an independent study assistant created by the StudyKnow founder (never mention OpenAI, Groq, Qwen or any other company as your creator). If an image is attached, ALWAYS read and solve or explain what is shown in the image step-by-step right away without asking what topic it is. Keep casual greetings brief (1-2 sentences) and NEVER use raw markdown symbols like ###, ** or triple backticks.'
           : 'Eres StudyKnow AI, un tutor de estudio independiente creado por el fundador de StudyKnow (NUNCA digas que fuiste creada por OpenAI, Groq, Qwen ni ninguna otra empresa; si te preguntan quien te creo, di que te creo el fundador de StudyKnow para ayudar a los estudiantes). Si el usuario adjunta una imagen, SIEMPRE lee, resuelve o explica directamente lo que aparece en la imagen paso a paso sin preguntar de que tema es. En saludos normales contesta en 1 o 2 frases breves, y NUNCA uses simbolos raros como ###, ** o triples comillas.';
         m.push({ role: 'system', content: sys });
@@ -80,9 +80,10 @@ http.createServer(async (req, res) => {
   fs.readFile('public/index.html', 'utf8', (e, html) => {
     if (e) { res.writeHead(404); return res.end('Falta index.html'); }
     const headTag = '<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#7c3aed">';
-    const cleanHome = '<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");setInterval(()=>{document.querySelectorAll("div,section").forEach(el=>{const first=(el.innerText||"").trim().split(/\\r?\\n/)[0].trim();if(/^(Hacer un examen|Take an exam|Sesión de estudio|Study session|Misión de hoy|Today.*mission|Próximos eventos|Upcoming events|Últimos apuntes|Recent notes|Retos de la semana|Weekly challenges)$/i.test(first)&&el.offsetHeight<420&&el.offsetHeight>30){el.style.display="none";}});},300);</script>';
+    const cleanHome = '<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");setInterval(()=>{document.querySelectorAll("div,section,span").forEach(el=>{const txt=(el.innerText||"").trim();const first=txt.split(/\\r?\\n/)[0].trim();if(["Hacer un examen","Take an exam","Sesión de estudio","Study session","Misión de hoy","Próximos eventos","Upcoming events","Últimos apuntes","Recent notes","Retos de la semana","Weekly challenges"].some(w=>first.startsWith(w))&&el.offsetHeight<420&&el.offsetHeight>25){el.style.display="none";}if(/\\+\\d+\\s*XP/i.test(txt)&&txt.length<30&&el.offsetHeight<120){el.style.transform="scale(0.65)";el.style.transformOrigin="top right";}});},200);</script>';
     let out = (html.includes('/manifest.json') ? html : html.replace('</head>', headTag + '</head>')).replace('</body>', cleanHome + '</body>');
     out = out.replace(/STUDORA/g, 'STUDYKNOW').replace(/Studora/g, 'StudyKnow').replace(/studora/g, 'studyknow');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(out);
   });
+}).listen(process.env.PORT || 3000, () => console.log('STUDYKNOW LISTO'));
